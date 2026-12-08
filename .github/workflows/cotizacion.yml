@@ -1,0 +1,78 @@
+name: Cotización del cobre
+
+# Lunes a viernes. 16:30 UTC es las 17:30 en Madrid en invierno (CET);
+# el segundo cron, 17:30 UTC, es el reintento de las 18:30.
+# GitHub ejecuta los cron en UTC y puede retrasarlos unos minutos.
+on:
+  schedule:
+    - cron: "30 16 * * 1-5"
+    - cron: "30 17 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# Una publicación a la vez. No cancelar un deploy a medias.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  actualizar-y-publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Dependencias
+        run: pip install -r requirements.txt
+
+      - name: Obtener cotización
+        env:
+          CELLDATA_USER: ${{ secrets.CELLDATA_USER }}
+          CELLDATA_PASS: ${{ secrets.CELLDATA_PASS }}
+        run: python scrape_cu.py
+
+      # Solo entra al repositorio si hay una fecha nueva. Si el fixing EUR/USD
+      # todavía es 0 o «-», el script no modifica ficheros y este paso no crea commit.
+      - name: Guardar histórico si hay cotización nueva
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/historico.csv site/index.html site/cotizacion.json
+          if git diff --staged --quiet; then
+            echo "Sin cotización nueva: no hay commit."
+            exit 0
+          fi
+          fecha="$(python -c 'import json; print(json.load(open("site/cotizacion.json", encoding="utf-8"))["fecha_iso"])')" || exit 1
+          git commit -m "Actualiza la cotización del cobre (${fecha})"
+          git push origin HEAD:main
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v6
+
+      # El artefacto es el contenido de site/, así index.html queda en la raíz
+      # del sitio: https://jlobatora.github.io/cotizacion-cobre/
+      # Sin cabeceras que bloqueen el iframe.
+      - name: Subir el sitio
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

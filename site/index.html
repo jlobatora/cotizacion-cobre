@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precio del cobre - 7 de diciembre, 2026</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0b1d22;
+    background: linear-gradient(180deg, #10262b 0%, #0b1d22 100%);
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-weight: 700;
+    color: #d0d4d5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 96%;
+  }
+  .fecha {
+    font-size: clamp(10px, min(4.05vw, 5.45vh), 40px);
+    line-height: 1.2;
+    margin-bottom: min(3.2vw, 4.3vh);
+    white-space: nowrap;
+  }
+  .prices {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: max-content;
+  }
+  .price {
+    font-size: clamp(24px, min(12.1vw, 16.3vh), 120px);
+    line-height: 1.1;
+    white-space: nowrap;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .rule {
+    height: 2px;
+    background: #1fa58a;
+    margin: min(2.6vw, 3.5vh) 0;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap" data-fecha-iso="2026-12-07">
+    <div class="fecha">7 de diciembre, 2026</div>
+    <div class="prices">
+      <div class="price eur">11444.68&euro;</div>
+      <div class="rule"></div>
+      <div class="price usd">12075.50$</div>
+    </div>
+  </div>
+</body>
+</html>
